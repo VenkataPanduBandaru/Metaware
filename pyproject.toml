@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# "hcp-et-fmri" and the package directory src/hcp_et_fmri are placeholders; see README "Renaming".
+name = "hcp-et-fmri"
+version = "0.1.0"
+description = "Extract eye-tracking and fMRI features from the HCP 7T movie data and align them per TR"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = [
+    "numpy",
+    "pandas",
+    "nibabel",
+    "scipy",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+s3 = ["boto3"]
+clean = ["nilearn"]
+dev = ["pytest"]
+
+[project.scripts]
+hcp-et-fmri = "hcp_et_fmri.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["hcp_et_fmri*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
