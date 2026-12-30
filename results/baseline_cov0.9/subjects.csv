@@ -1,0 +1,277 @@
+subject,et_coverage,n_total,n_valid,n_dropped,included,reason
+100610,0.9978,921.0,782.0,139.0,True,
+105923,0.9957,921.0,732.0,189.0,True,
+111312,1.0,921.0,821.0,100.0,True,
+114823,1.0,921.0,768.0,153.0,True,
+115017,0.9273,921.0,554.0,367.0,True,
+116726,0.9837,921.0,712.0,209.0,True,
+118225,0.9935,921.0,460.0,461.0,True,
+130114,1.0,921.0,677.0,244.0,True,
+131722,0.9881,921.0,287.0,634.0,False,n_valid 287 < 300
+132118,0.9425,921.0,674.0,247.0,True,
+137128,0.9544,921.0,0.0,921.0,False,n_valid 0 < 300
+144226,0.9957,921.0,740.0,181.0,True,
+145834,0.9327,921.0,470.0,451.0,True,
+146129,0.9761,921.0,604.0,317.0,True,
+146432,0.9262,921.0,596.0,325.0,True,
+148133,1.0,921.0,866.0,55.0,True,
+155938,1.0,921.0,770.0,151.0,True,
+157336,0.9739,921.0,641.0,280.0,True,
+158136,0.9577,921.0,651.0,270.0,True,
+164131,0.9674,921.0,0.0,921.0,False,n_valid 0 < 300
+164636,1.0,921.0,796.0,125.0,True,
+167440,0.9967,921.0,816.0,105.0,True,
+177140,0.9663,921.0,716.0,205.0,True,
+360030,1.0,921.0,802.0,119.0,True,
+385046,0.9978,921.0,884.0,37.0,True,
+401422,0.9978,921.0,821.0,100.0,True,
+550439,0.9761,921.0,646.0,275.0,True,
+644246,0.9978,921.0,844.0,77.0,True,
+765864,0.9121,921.0,711.0,210.0,True,
+878877,0.9729,921.0,810.0,111.0,True,
+971160,0.9207,921.0,109.0,812.0,False,n_valid 109 < 300
+101208,,,,,False,status='missing'
+102109,,,,,False,status='missing'
+102311,,,,,False,et_coverage 0.220 < 0.9
+102614,,,,,False,status='missing'
+102715,,,,,False,status='missing'
+102816,,,,,False,et_coverage 0.192 < 0.9
+103010,,,,,False,status='missing'
+103212,,,,,False,status='missing'
+104416,,,,,False,et_coverage 0.730 < 0.9
+106824,,,,,False,status='missing'
+108020,,,,,False,status='missing'
+108323,,,,,False,status='missing'
+109123,,,,,False,status='missing'
+111211,,,,,False,status='missing'
+111514,,,,,False,status='missing'
+113316,,,,,False,status='missing'
+113417,,,,,False,status='missing'
+114116,,,,,False,status='missing'
+115724,,,,,False,status='missing'
+115825,,,,,False,et_coverage 0.781 < 0.9
+116423,,,,,False,status='missing'
+117021,,,,,False,status='missing'
+117728,,,,,False,status='missing'
+118831,,,,,False,status='missing'
+119025,,,,,False,status='missing'
+120010,,,,,False,status='missing'
+120414,,,,,False,status='missing'
+120818,,,,,False,status='missing'
+122418,,,,,False,status='missing'
+123723,,,,,False,status='missing'
+125222,,,,,False,status='missing'
+125424,,,,,False,status='missing'
+125525,,,,,False,et_coverage 0.743 < 0.9
+126426,,,,,False,known broken subject
+126931,,,,,False,status='missing'
+127226,,,,,False,status='missing'
+127731,,,,,False,status='missing'
+127832,,,,,False,status='missing'
+128935,,,,,False,et_coverage 0.846 < 0.9
+130518,,,,,False,known broken subject
+130720,,,,,False,status='missing'
+131217,,,,,False,known broken subject
+134627,,,,,False,et_coverage 0.648 < 0.9
+134829,,,,,False,et_coverage 0.465 < 0.9
+135124,,,,,False,et_coverage 0.540 < 0.9
+135629,,,,,False,status='missing'
+136126,,,,,False,status='missing'
+136328,,,,,False,status='missing'
+136530,,,,,False,status='missing'
+136631,,,,,False,status='missing'
+137431,,,,,False,status='missing'
+137532,,,,,False,status='missing'
+138130,,,,,False,status='missing'
+138332,,,,,False,status='missing'
+139435,,,,,False,status='missing'
+140117,,,,,False,status='missing'
+143224,,,,,False,status='missing'
+143830,,,,,False,status='missing'
+144933,,,,,False,status='missing'
+145632,,,,,False,status='missing'
+146735,,,,,False,known broken subject
+146836,,,,,False,status='missing'
+146937,,,,,False,et_coverage 0.864 < 0.9
+147636,,,,,False,status='missing'
+150423,,,,,False,et_coverage 0.003 < 0.9
+151021,,,,,False,status='missing'
+151324,,,,,False,status='missing'
+151930,,,,,False,status='missing'
+152225,,,,,False,status='missing'
+152427,,,,,False,status='missing'
+153126,,,,,False,status='missing'
+153934,,,,,False,status='missing'
+154330,,,,,False,status='missing'
+156334,,,,,False,et_coverage 0.594 < 0.9
+158035,,,,,False,status='missing'
+159239,,,,,False,status='missing'
+161832,,,,,False,status='missing'
+162935,,,,,False,et_coverage 0.278 < 0.9
+165436,,,,,False,et_coverage 0.243 < 0.9
+165941,,,,,False,status='missing'
+167036,,,,,False,et_coverage 0.869 < 0.9
+168947,,,,,False,status='missing'
+169545,,,,,False,status='missing'
+171128,,,,,False,status='missing'
+171734,,,,,False,status='missing'
+172635,,,,,False,status='missing'
+175136,,,,,False,status='missing'
+176845,,,,,False,status='missing'
+180230,,,,,False,status='missing'
+180533,,,,,False,et_coverage 0.550 < 0.9
+183741,,,,,False,status='missing'
+184642,,,,,False,status='missing'
+185038,,,,,False,status='missing'
+186040,,,,,False,status='missing'
+186545,,,,,False,status='missing'
+186848,,,,,False,status='missing'
+186949,,,,,False,et_coverage 0.217 < 0.9
+188145,,,,,False,status='missing'
+189551,,,,,False,status='missing'
+189652,,,,,False,status='missing'
+190940,,,,,False,status='missing'
+191235,,,,,False,status='missing'
+192237,,,,,False,status='missing'
+193845,,,,,False,known broken subject
+194443,,,,,False,status='missing'
+196851,,,,,False,status='missing'
+196952,,,,,False,status='missing'
+198047,,,,,False,status='missing'
+199352,,,,,False,status='missing'
+199554,,,,,False,status='missing'
+200513,,,,,False,status='missing'
+200816,,,,,False,status='missing'
+202820,,,,,False,status='missing'
+204218,,,,,False,status='missing'
+206323,,,,,False,status='missing'
+206525,,,,,False,status='missing'
+206727,,,,,False,status='missing'
+206828,,,,,False,status='missing'
+206929,,,,,False,status='missing'
+208630,,,,,False,status='missing'
+209531,,,,,False,status='missing'
+210112,,,,,False,status='missing'
+211619,,,,,False,status='missing'
+211821,,,,,False,status='missing'
+212520,,,,,False,status='missing'
+213017,,,,,False,status='missing'
+213522,,,,,False,status='missing'
+219231,,,,,False,status='missing'
+227533,,,,,False,status='missing'
+238033,,,,,False,status='missing'
+239136,,,,,False,et_coverage 0.662 < 0.9
+248238,,,,,False,status='missing'
+255740,,,,,False,status='missing'
+257946,,,,,False,status='missing'
+274542,,,,,False,status='missing'
+281135,,,,,False,status='missing'
+286347,,,,,False,status='missing'
+299760,,,,,False,status='missing'
+300719,,,,,False,status='missing'
+314225,,,,,False,status='missing'
+325129,,,,,False,status='missing'
+329844,,,,,False,status='missing'
+341733,,,,,False,status='missing'
+342129,,,,,False,status='missing'
+349244,,,,,False,status='missing'
+350330,,,,,False,status='missing'
+355845,,,,,False,status='missing'
+362034,,,,,False,status='missing'
+368551,,,,,False,status='missing'
+368753,,,,,False,status='missing'
+376247,,,,,False,status='missing'
+378756,,,,,False,status='missing'
+384448,,,,,False,status='missing'
+392447,,,,,False,status='missing'
+392750,,,,,False,status='missing'
+394956,,,,,False,status='missing'
+413934,,,,,False,status='missing'
+419239,,,,,False,status='missing'
+421226,,,,,False,status='missing'
+435136,,,,,False,status='missing'
+453542,,,,,False,status='missing'
+454140,,,,,False,status='missing'
+457045,,,,,False,status='missing'
+461743,,,,,False,status='missing'
+462139,,,,,False,status='missing'
+463040,,,,,False,et_coverage 0.464 < 0.9
+468050,,,,,False,status='missing'
+469961,,,,,False,status='missing'
+481042,,,,,False,status='missing'
+510225,,,,,False,status='missing'
+513130,,,,,False,status='missing'
+516742,,,,,False,status='missing'
+518746,,,,,False,status='missing'
+519647,,,,,False,status='missing'
+531940,,,,,False,status='missing'
+537952,,,,,False,status='missing'
+541640,,,,,False,status='missing'
+552241,,,,,False,status='missing'
+555954,,,,,False,status='missing'
+558657,,,,,False,status='missing'
+558960,,,,,False,status='missing'
+559457,,,,,False,status='missing'
+561949,,,,,False,status='missing'
+567759,,,,,False,status='missing'
+569965,,,,,False,status='missing'
+577762,,,,,False,status='missing'
+578057,,,,,False,status='missing'
+578158,,,,,False,status='missing'
+589567,,,,,False,status='missing'
+590047,,,,,False,status='missing'
+615441,,,,,False,status='missing'
+620333,,,,,False,status='missing'
+623137,,,,,False,status='missing'
+630134,,,,,False,status='missing'
+632037,,,,,False,status='missing'
+634748,,,,,False,status='missing'
+635245,,,,,False,status='missing'
+654552,,,,,False,et_coverage 0.410 < 0.9
+675661,,,,,False,status='missing'
+680452,,,,,False,status='missing'
+688569,,,,,False,status='missing'
+689470,,,,,False,status='missing'
+692964,,,,,False,status='missing'
+694362,,,,,False,status='missing'
+698168,,,,,False,status='missing'
+701535,,,,,False,status='missing'
+723141,,,,,False,status='missing'
+728454,,,,,False,status='missing'
+729355,,,,,False,status='missing'
+757764,,,,,False,et_coverage 0.326 < 0.9
+760551,,,,,False,status='missing'
+763557,,,,,False,status='missing'
+774663,,,,,False,status='missing'
+788674,,,,,False,status='missing'
+804646,,,,,False,status='missing'
+809252,,,,,False,status='missing'
+814548,,,,,False,status='missing'
+815247,,,,,False,status='missing'
+818455,,,,,False,status='missing'
+822244,,,,,False,status='missing'
+825553,,,,,False,status='missing'
+825654,,,,,False,status='missing'
+827052,,,,,False,status='missing'
+828862,,,,,False,status='missing'
+832651,,,,,False,status='missing'
+869472,,,,,False,status='missing'
+884064,,,,,False,status='missing'
+886674,,,,,False,status='missing'
+888678,,,,,False,status='missing'
+902242,,,,,False,status='missing'
+905147,,,,,False,et_coverage 0.420 < 0.9
+908860,,,,,False,status='missing'
+911849,,,,,False,status='missing'
+915554,,,,,False,status='missing'
+929464,,,,,False,status='missing'
+933253,,,,,False,status='missing'
+943862,,,,,False,et_coverage 0.836 < 0.9
+959069,,,,,False,status='missing'
+962058,,,,,False,status='missing'
+969476,,,,,False,status='missing'
+970764,,,,,False,status='missing'
+973770,,,,,False,status='missing'
+987074,,,,,False,status='missing'
+989987,,,,,False,status='missing'
+995174,,,,,False,et_coverage 0.129 < 0.9

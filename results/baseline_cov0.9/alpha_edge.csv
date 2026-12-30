@@ -1,0 +1,27 @@
+network,frac_low,frac_high,analysis
+Auditory,0.0,0.35555555555555557,within
+Cingulo-Opercular,0.0,0.5111111111111111,within
+Default Mode,0.0,0.5259259259259259,within
+Dorsal Attention,0.0,0.4740740740740741,within
+Frontoparietal,0.0,0.5481481481481482,within
+Language,0.0,0.3037037037037037,within
+Orbito-Affective,0.0,0.6296296296296297,within
+Posterior Multimodal,0.0,0.22962962962962963,within
+Premotor,0.0,0.5481481481481482,within
+Primary Visual,0.0,0.15555555555555556,within
+Secondary Visual,0.0,0.16296296296296298,within
+Somatomotor,0.0,0.5851851851851851,within
+Ventral Multimodal,0.0,0.1925925925925926,within
+Auditory,0.0,0.0,across
+Cingulo-Opercular,0.0,0.0,across
+Default Mode,0.0,0.5185185185185185,across
+Dorsal Attention,0.0,0.0,across
+Frontoparietal,0.0,0.25925925925925924,across
+Language,0.0,0.0,across
+Orbito-Affective,0.0,0.6296296296296297,across
+Posterior Multimodal,0.0,0.0,across
+Premotor,0.0,0.18518518518518517,across
+Primary Visual,0.0,0.0,across
+Secondary Visual,0.0,0.0,across
+Somatomotor,0.0,1.0,across
+Ventral Multimodal,0.0,0.0,across

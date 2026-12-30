@@ -185,7 +185,7 @@ data/
 # Local credentials (never commit)
 .secrets/
 # Generated outputs and scratch
-results/
+# results/ is published (derived summaries only); run logs stay local via *.log
 archive/agent_scratch/
 .agents/
 .venv/

@@ -6,7 +6,7 @@ Rules:
 - Python only for scripts and tooling. Do not give the user PowerShell scripts.
 - Do not git commit or push unless the user explicitly asks.
 - Never print, log or commit credentials. HCP AWS credentials live in a git-ignored `.secrets/` file (profile `hcp`).
-- Keep HCP data and results out of git (`data/`, `results/` are ignored). Data paths must be configurable; no absolute personal paths in code or docs.
+- Keep HCP data out of git (`data/` is ignored). Derived results in `results/` are published (decided by the user); run logs stay local. Data paths must be configurable; no absolute personal paths in code or docs.
 - Baseline modelling choices: drop TRs with missing predictors (no imputation), fit scaling and hyperparameters on training folds only, compare against the circular-shift null with correction across the 13 networks.
 - `sacc_vel_mean` is saccade amplitude, not velocity. Subjects with a single TRIALID marker fail alignment by design.
 - Research claims need evidence from papers.

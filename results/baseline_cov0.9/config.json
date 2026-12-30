@@ -1,0 +1,34 @@
+{
+  "threshold": 0.9,
+  "data_root": "S1200",
+  "lags": [
+    0,
+    2,
+    4
+  ],
+  "n_blocks": 5,
+  "n_inner": 4,
+  "n_groups": 5,
+  "purge": 32,
+  "n_perm": 1000,
+  "min_shift": 60,
+  "seed": 0,
+  "alphas": [
+    0.1,
+    0.31622776601683794,
+    1.0,
+    3.1622776601683795,
+    10.0,
+    31.622776601683793,
+    100.0,
+    316.22776601683796,
+    1000.0,
+    3162.2776601683795,
+    10000.0
+  ],
+  "n_jobs": 1,
+  "min_valid_rows": 300,
+  "include_derived": false,
+  "utc": "2026-12-08 10:37:19",
+  "versions": "python 3.13.14, numpy 2.4.2, pandas 3.0.0, scipy 1.17.0, scikit-learn 1.8.0, matplotlib 3.10.8"
+}

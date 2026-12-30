@@ -39,7 +39,7 @@ Batch result (276 subject IDs tried): 60 done, 216 missing (207 have no 7T movie
 
 ## Baseline model (`hcp_et_fmri.baseline`)
 
-Run: `python -m hcp_et_fmri.baseline --threshold 0.9 --n-perm 1000`. Results go to git-ignored `results/baseline_cov<threshold>/` (`report.md`, CSVs, figures).
+Run: `python -m hcp_et_fmri.baseline --threshold 0.9 --n-perm 1000`. Results go to `results/baseline_cov<threshold>/` (`report.md`, CSVs, figures). Results are committed to git (user decision); `run.log` stays local.
 
 Decisions:
 - Subject inclusion by `et_coverage`: start at 0.9, then lower step by step (0.8, 0.5). The threshold is one parameter and each threshold gets its own output folder.
