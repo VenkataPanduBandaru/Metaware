@@ -23,6 +23,15 @@ from src.dan_prediction import (
 )
 
 
+_FIXTURE_FILES = ("et_bold_aligned.csv", "parcel_timeseries.csv",
+                  "parcel_metadata.csv", "network_timeseries.csv")
+_HAS_DAN_FIXTURE = all((Path("data/fMRI") / "100610" / f).exists() for f in _FIXTURE_FILES)
+_skip_no_fixture = pytest.mark.skipif(
+    not _HAS_DAN_FIXTURE,
+    reason="needs git-ignored HCP fixture data/fMRI/100610/{" + ",".join(_FIXTURE_FILES) + "}",
+)
+
+
 # ---------------------------------------------------------------------------
 # Helper factory functions
 # ---------------------------------------------------------------------------
@@ -62,6 +71,7 @@ def make_network_ts_df(n_trs=100, n_networks=5, seed=42):
 
 class TestLoadExistingETFeatures:
 
+    @_skip_no_fixture
     def test_load_with_real_fixture(self):
         features = load_existing_et_features("100610", data_root="data/fMRI")
         assert isinstance(features, pd.DataFrame)
@@ -90,6 +100,7 @@ class TestLoadExistingETFeatures:
 
 class TestLoadFMRIData:
 
+    @_skip_no_fixture
     def test_load_with_real_fixture(self):
         parcel_ts, parcel_meta, network_ts = load_fmri_data("100610", data_root="data/fMRI")
         assert isinstance(parcel_ts, pd.DataFrame)
@@ -125,6 +136,7 @@ class TestConstructDANActivationVector:
         result = construct_dan_activation_vector(parcel_ts, parcel_meta)
         assert (result["dan_activation_magnitude"] >= 0).all()
 
+    @_skip_no_fixture
     def test_with_real_data(self):
         parcel_ts, parcel_meta, _ = load_fmri_data("100610", data_root="data/fMRI")
         result = construct_dan_activation_vector(parcel_ts, parcel_meta)
@@ -155,6 +167,7 @@ class TestConstructNetworkConnectivityVector:
         with pytest.raises(ValueError, match="Insufficient networks"):
             construct_network_connectivity_vector(parcel_ts, parcel_meta, network_ts)
 
+    @_skip_no_fixture
     def test_with_real_data(self):
         parcel_ts, parcel_meta, network_ts = load_fmri_data("100610", data_root="data/fMRI")
         result = construct_network_connectivity_vector(parcel_ts, parcel_meta, network_ts)
@@ -181,6 +194,7 @@ class TestConstructBOLDRateOfChangeVector:
         result = construct_bold_rate_of_change_vector(parcel_ts, parcel_meta)
         assert (result["bold_roc_magnitude"] >= 0).all()
 
+    @_skip_no_fixture
     def test_with_real_data(self):
         parcel_ts, parcel_meta, _ = load_fmri_data("100610", data_root="data/fMRI")
         result = construct_bold_rate_of_change_vector(parcel_ts, parcel_meta)
@@ -278,15 +292,15 @@ class TestCreateCNNSequences:
         X = rng.normal(0, 1, (100, 5)).astype(np.float32)
         Y = rng.normal(0, 1, (100, 3)).astype(np.float32)
         X_seq, Y_tgt = create_cnn_sequences(X, Y, sequence_length=10)
-        assert X_seq.shape == (100, 10, 5)
-        assert Y_tgt.shape == (100, 3)
+        assert X_seq.shape == (100 - 5, 10, 5)
+        assert Y_tgt.shape == (100 - 5, 3)
 
     def test_sequence_length_1(self):
         rng = np.random.default_rng(42)
         X = rng.normal(0, 1, (50, 4)).astype(np.float32)
         Y = rng.normal(0, 1, (50, 2)).astype(np.float32)
         X_seq, Y_tgt = create_cnn_sequences(X, Y, sequence_length=1)
-        assert X_seq.shape == (50, 1, 4)
+        assert X_seq.shape == (50 - 5, 1, 4)
 
 
 # ---------------------------------------------------------------------------
@@ -719,9 +733,10 @@ def test_property_11_cnn_sequences_correct_shape(n_samples, seq_len, n_in, n_out
     rng = np.random.default_rng(seed)
     X = rng.normal(0, 1, (n_samples, n_in)).astype(np.float32)
     Y = rng.normal(0, 1, (n_samples, n_out)).astype(np.float32)
-    X_seq, Y_tgt = create_cnn_sequences(X, Y, sequence_length=seq_len)
-    assert X_seq.shape == (n_samples, seq_len, n_in)
-    assert Y_tgt.shape == (n_samples, n_out)
+    hrf_lag = 5
+    X_seq, Y_tgt = create_cnn_sequences(X, Y, sequence_length=seq_len, hrf_lag=hrf_lag)
+    assert X_seq.shape == (n_samples - hrf_lag, seq_len, n_in)
+    assert Y_tgt.shape == (n_samples - hrf_lag, n_out)
 
 
 # Feature: dorsal-attention-prediction, Property 13: Temporal split preserves order
@@ -1044,6 +1059,7 @@ class TestRunSubject:
     """Tests for run_subject() orchestrator."""
 
     @_skip_no_torch
+    @_skip_no_fixture
     def test_run_subject_returns_subject_result(self, tmp_path):
         """run_subject should return a SubjectResult with all fields populated."""
         result = run_subject(
@@ -1068,6 +1084,7 @@ class TestRunSubject:
         assert len(result.y_true_pca) > 0
 
     @_skip_no_torch
+    @_skip_no_fixture
     def test_run_subject_creates_output_files(self, tmp_path):
         """run_subject should create PNG and .pt files in results_dir."""
         run_subject(
@@ -1090,6 +1107,7 @@ class TestRunAll:
     """Tests for run_all() orchestrator."""
 
     @_skip_no_torch
+    @_skip_no_fixture
     def test_run_all_returns_dataframe(self, tmp_path):
         """run_all should return a DataFrame with one row per valid subject."""
         summary = run_all(
@@ -1107,6 +1125,7 @@ class TestRunAll:
         assert summary["subject_id"].iloc[0] == "100610"
 
     @_skip_no_torch
+    @_skip_no_fixture
     def test_run_all_saves_summary_csv(self, tmp_path):
         """run_all should save dan_cnn_prediction_summary.csv."""
         run_all(
@@ -1121,6 +1140,7 @@ class TestRunAll:
         assert (tmp_path / "dan_cnn_prediction_summary.csv").exists()
 
     @_skip_no_torch
+    @_skip_no_fixture
     def test_run_all_skips_failed_subjects(self, tmp_path):
         """run_all should skip invalid subjects and continue."""
         summary = run_all(

@@ -21,10 +21,13 @@ dependencies = [
 [project.optional-dependencies]
 s3 = ["boto3"]
 clean = ["nilearn"]
-dev = ["pytest"]
+report = ["matplotlib"]
+dan = ["torch", "matplotlib", "hypothesis"]
+dev = ["pytest", "matplotlib", "hypothesis"]
 
 [project.scripts]
 hcp-et-fmri = "hcp_et_fmri.cli:main"
+hcp-et-baseline = "hcp_et_fmri.baseline.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

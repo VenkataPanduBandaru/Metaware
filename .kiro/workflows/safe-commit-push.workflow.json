@@ -1,0 +1,23 @@
+{
+  "name": "safe-commit-push",
+  "description": "Scan the listed paths for secrets, personal paths, HCP data and large files; block if anything is found; otherwise commit only those paths and push only when push=yes.",
+  "inputs": {
+    "paths": "string",
+    "message": "string",
+    "push": "string"
+  },
+  "steps": [
+    {
+      "type": "step",
+      "id": "safety-scan",
+      "agent": "wf-coder",
+      "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. This recipe is the only one allowed to commit, and only in the later step. In THIS step do not commit, stage or push anything.\nRepo: current workspace root (cwd = repo root). Inputs: paths = {{paths}} (space-separated, repo-relative), message = {{message}}, push = {{push}}.\nTASK: write and run a Python scan (output to a file, then read it) over exactly the files in those paths (expand directories; also include what `git status --porcelain -- <paths>` lists). Block (BLOCKED) if any of these is found:\n- AWS access keys (AKIA/ASIA followed by 16 alphanumerics), aws_secret_access_key, private key blocks, tokens, passwords or api keys assigned to a literal value;\n- absolute personal paths (C:\\Users\\, /Users/, /home/, OneDrive);\n- HCP data files (*.nii, *.dtseries.nii, *.dlabel.nii, *.asc, *_eyetrack_summary.csv, et_bold_aligned.csv, hcp_manifest.json, per-subject outputs);\n- any file larger than 5 MB;\n- any path under data/, results/ or .secrets/.\nReport findings as file:line and the rule matched, never printing the matched secret value (mask it). Also check paths exist and are inside the repo. Write the result to .agents/tasks/safe-commit-push/scan.json from Python as UTF-8 without BOM with {\"verdict\": \"CLEAN\" | \"BLOCKED\", \"findings\": [...]}. Final message must start with CLEAN or BLOCKED, then list the files that would be committed or the findings."
+    },
+    {
+      "type": "step",
+      "id": "commit-push",
+      "agent": "wf-coder",
+      "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Scan result:\n{{safety-scan.output}}\n\nInputs: paths = {{paths}}, message = {{message}}, push = {{push}}.\nTASK: if the scan result does not start with CLEAN, do nothing and call send_message with severity 'error' naming the findings (secret values stay masked); the user must fix them and rerun. If CLEAN: (1) `git add -- <paths>` then `git commit -m \"<message>\" -- <paths>` so only the listed paths are committed (the repo-local git identity is already set; do not change git config, do not use --no-verify, do not use `git add -A`). If a hook fails, fix the issue and make a new commit, never --amend. (2) Read back `git log -1 --stat` and `git status --short` via a file and confirm only the listed paths are in the commit. (3) Only if push is exactly yes (case-insensitive) run `git push` on the current branch (no force, no branch switch); otherwise do not push. Final message: commit hash, files committed, and whether it was pushed."
+    }
+  ]
+}

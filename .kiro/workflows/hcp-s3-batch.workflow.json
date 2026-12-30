@@ -1,0 +1,23 @@
+{
+  "name": "hcp-s3-batch",
+  "description": "Run the HCP S1200 S3 batch (download, extract ET + fMRI features, delete raw files) detached and resumable, then write a summary to <data_root>/batch_summary.md.",
+  "inputs": {
+    "subjects_file": "string",
+    "tmp_root": "string",
+    "data_root": "string"
+  },
+  "steps": [
+    {
+      "type": "step",
+      "id": "run-batch",
+      "agent": "wf-coder",
+      "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Do NOT git commit or push. Repo: the current workspace root (cwd = repo root). Inputs: subjects_file = {{subjects_file}} (text file of subject IDs), tmp_root = {{tmp_root}} (empty -> C:\\hcp_tmp, must be outside OneDrive), data_root = {{data_root}} (output folder holding hcp_manifest.json and hcp_pipeline.log).\nTASK: run the S3 batch with the package CLI (`python -m hcp_et_fmri --source s3 --subjects-file <subjects_file> --tmp-root <tmp_root> --out-root <data_root>`; tools/hcp_pipeline.py is the equivalent entry point). Read README.md 'From S3' for the options. Credentials come from the git-ignored .secrets/aws_credentials profile hcp via --aws-credentials/--aws-profile; never read or print their contents.\n1. Write a small Python launcher that starts the batch as a DETACHED process (subprocess.Popen with creationflags=DETACHED_PROCESS|CREATE_NEW_PROCESS_GROUP, stdout/stderr to a file under data_root) so it survives the shell tool stopping. The run is resumable: done subjects are skipped on re-run, so if the process dies, relaunch the same command.\n2. Monitor via <data_root>/hcp_manifest.json and <data_root>/hcp_pipeline.log with short Python polling scripts that write to a file. Before and during the run check free space on the tmp_root drive with shutil.disk_usage; keep at least 20 GB free (each subject needs about 1.3 GB scratch; do not start another subject below the limit, stop and report instead).\n3. Continue until every subject in subjects_file has status done, missing or failed in the manifest and no pipeline process is left running. Report done/missing/failed counts and the log/manifest paths."
+    },
+    {
+      "type": "step",
+      "id": "summarise",
+      "agent": "wf-coder",
+      "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Do NOT git commit or push. Batch result:\n{{run-batch.output}}\n\nInputs: subjects_file = {{subjects_file}}, data_root = {{data_root}}.\nTASK: with a Python script (output to file, then read it) read <data_root>/hcp_manifest.json and write <data_root>/batch_summary.md (UTF-8) containing: total subjects tried; counts of done, missing and failed; for missing and failed subjects the reason grouped by reason text with counts (e.g. no 7T movie data, BOLD but no eye-tracking, AlignmentError) and the subject IDs; the distribution of et_coverage over done subjects (bins: <0.5, 0.5-0.8, 0.8-0.9, >=0.9, plus min/median/max) and how many pass thresholds 0.9, 0.8 and 0.5. Do not include credentials. Final message: the counts and the summary file path."
+    }
+  ]
+}

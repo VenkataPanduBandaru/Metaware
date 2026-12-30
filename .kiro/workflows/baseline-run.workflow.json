@@ -1,0 +1,45 @@
+{
+  "name": "baseline-run",
+  "description": "Run the ridge baseline (python -m hcp_et_fmri.baseline) at a coverage threshold, then review leakage controls, cohort, alpha-edge share and report-vs-numbers consistency; fix and re-review up to 2 times until APPROVED.",
+  "inputs": {
+    "threshold": "string",
+    "n_perm": "string",
+    "data_root": "string",
+    "extra_args": "string"
+  },
+  "steps": [
+    {
+      "type": "step",
+      "id": "run-baseline",
+      "agent": "wf-coder",
+      "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Do NOT git commit or push. Repo: current workspace root (cwd = repo root). Inputs: threshold = {{threshold}}, n_perm = {{n_perm}} (empty -> 1000), data_root = {{data_root}}, extra_args = {{extra_args}} (optional extra CLI flags, e.g. a wider alpha grid; empty -> none).\nTASK: run `python -m hcp_et_fmri.baseline --threshold <threshold> --n-perm <n_perm> --data-root <data_root> <extra_args>` (see README.md 'Baseline model' for options; use --n-jobs to speed up the null). The run is long: launch it detached (subprocess.Popen with DETACHED_PROCESS|CREATE_NEW_PROCESS_GROUP, output to a log file), poll the log and results/baseline_cov<threshold>/ with short Python scripts that write to files, until report.md and summary.csv exist. If extra_args names a flag that does not exist in the CLI, stop and report instead of editing the code. Final message: the results folder, subjects included/excluded, and the headline numbers from summary.csv."
+    },
+    {
+      "type": "repeat",
+      "id": "review-loop",
+      "steps": [
+        {
+          "type": "step",
+          "id": "review",
+          "agent": "wf-code-reviewer",
+          "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Do NOT git commit or push. Review the baseline run just produced (threshold {{threshold}}, n_perm {{n_perm}}, data_root {{data_root}}; results in results/baseline_cov<threshold>/ of the workspace repo; code in src/hcp_et_fmri/baseline). Read report.md, summary.csv, subjects.csv, alpha_edge.csv, config.json and the code. Run no new long jobs. Latest run/fix report:\n{{run-baseline.output}}\nCheck and record a finding for each failure: (1) leakage controls: scaling, alpha selection and any derived-column threshold use training rows only; purge of 32 TRs between test and training; ET not convolved twice; null reruns alpha selection; derived columns off unless requested; (2) cohort and exclusions: coverage threshold applied inclusively, subjects with fewer than the minimum valid rows dropped and listed, the five broken subjects (126426, 130518, 131217, 146735, 193845) excluded, counts in report.md match subjects.csv and config.json; (3) alpha-edge share: fraction of fits at the grid edge per analysis and network is reported, and the report says so when it is large; (4) every conclusion and number quoted in report.md matches summary.csv (r, R2, p_fwer, q_bh, best/weakest network, counts), and claims do not overstate causality or ignore the stimulus-confound caveat.\nWrite a review document <data_root>/baseline_review/review.md, then the verdict file <data_root>/baseline_review/verdict.json as {\"verdict\": \"APPROVED\" | \"CHANGES_REQUESTED\", \"findings\": [...], \"reviewDoc\": \"<path of review.md>\"}. Write the verdict file from Python as UTF-8 WITHOUT BOM, e.g. json.dump(obj, open(path, 'w', encoding='utf-8'), indent=2) (never from PowerShell, which adds a BOM and stalls the loop). After writing, re-open it with encoding='utf-8' and json.load to confirm it parses and has no BOM. Convey the verdict only through that file. When done always call send_message with severity 'success', whatever the verdict."
+        },
+        {
+          "type": "step",
+          "id": "fix",
+          "agent": "wf-coder",
+          "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Do NOT git commit or push. If <data_root>/baseline_review/verdict.json does not exist yet, do nothing and say so. If it exists and its verdict is CHANGES_REQUESTED, read it and the reviewDoc and fix every finding (code or report text), rerun the baseline only if numbers change (same command as before: threshold {{threshold}}, n_perm {{n_perm}}, data_root {{data_root}}, extra_args {{extra_args}}; detached, poll via files), and run `python -m pytest tests -q`. Do not edit the verdict file. If the verdict is APPROVED do nothing. Final message: what changed and test results."
+        }
+      ],
+      "maxIterations": 2,
+      "stopCondition": {
+        "fileCheck": {
+          "path": "{{data_root}}/baseline_review/verdict.json",
+          "jsonPath": "verdict",
+          "value": "APPROVED"
+        }
+      },
+      "onMaxIterations": "pause"
+    }
+  ]
+}

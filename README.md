@@ -232,12 +232,47 @@ Older notebooks use `import et_proccess as et` and `import fmri_proccess as fmri
 
 ```
 pip install -e ".[dev]"
-python -m pytest tests/test_hcp_pipeline.py tests/hcp_et_fmri -q
+python -m pytest tests -q
 ```
 
 The tests use synthetic files and mocks; they need no network and no HCP data.
-(`tests/test_dan_prediction.py` belongs to a separate modelling module and is not part of this package.)
+`tests/baseline` covers the baseline model with synthetic data. `tests/test_dan_prediction.py` belongs to a separate modelling module; its tests that need `data/fMRI/100610` are skipped when that folder is absent.
 
+## Baseline model
+Predicts each of the 13 network BOLD time courses from 11 eye-tracking metrics (HRF-convolved columns of `et_bold_aligned.csv`, lags 0, 2 and 4 TRs) with ridge regression. It is run on the subjects whose `et_coverage` passes a threshold.
+
+```
+$env:HCP_ET_DATA_ROOT = "path\to\S1200"       # or --data-root; falls back to data/S1200
+python -m hcp_et_fmri.baseline --threshold 0.9 --n-perm 1000
+python -m hcp_et_fmri.baseline --threshold 0.8   # rerun with more subjects
+python -m hcp_et_fmri.baseline --threshold 0.5
+```
+Each threshold writes its own folder `results/baseline_cov<threshold>/` (git-ignored). Rerunning the same threshold overwrites that folder only. The same `--seed` gives an identical `summary.csv`.
+
+Outputs per folder: `report.md` (subjects, per-network scores against the null, p_raw / p_fwer / q_bh, top ET predictors, figures, conclusions, limitations, open decisions), `summary.csv` (13 networks x 2 analyses), `subjects.csv`, `within_scores.csv`, `across_scores.csv`, `coefficients.csv`, `null_within.npz`, `null_across.npz`, `config.json`, `figures/*.png`.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--threshold` | 0.9 | minimum ET coverage (inclusive) |
+| `--data-root` | `$HCP_ET_DATA_ROOT`, then `data/S1200` | folder with `hcp_manifest.json` and `fMRI/` |
+| `--out-root` | `results` | output root |
+| `--n-perm` | 1000 | circular-shift null permutations |
+| `--seed` | 0 | random seed |
+| `--lags` | 0 2 4 | lags in TRs |
+| `--n-blocks` | 5 | within-subject CV blocks |
+| `--purge` | 32 | TRs removed between test block and training rows |
+| `--n-jobs` | 1 | worker processes for the null |
+| `--include-derived` | off | add `blink_frequency` and `pupil_mean_blink_weighted`, recomputed inside each fold |
+
+Two analyses: within subject (5 contiguous blocks, purged) and across subjects (leave one subject out). Significance comes from a null that circularly shifts each subject's ET relative to BOLD and reruns the whole pipeline; p_fwer is a max-statistic over the 13 networks.
+
+`--include-derived` caveat: in the across-subject analysis the blink-sign threshold is computed from each subject's whole run, including the held-out subject, so that analysis is not strictly leak-free for the derived columns (within-subject uses training rows only). The default run is unaffected. Selected ridge alphas at the grid edge are reported per network in `alpha_edge.csv` and in the report.
+
+Cohort: subjects that pass the coverage threshold but have fewer than `min_valid_rows` rows with every predictor present are also dropped; the report lists them and says so in its Conclusions.
+
+Leakage controls: standardisation, alpha selection and the derived-column threshold use training rows only; a purge of 32 TRs (the HRF kernel) separates test and training blocks; ET is not convolved a second time; the whole-run column `pupil_mean_blink_weighted` and the redundant `blink_frequency` are off by default; the null reruns alpha selection; the five broken subjects (126426, 130518, 131217, 146735, 193845) are always excluded.
+
+Runtime: the null dominates. Use `--n-jobs` to spread permutations over processes; `--n-perm 20` gives a quick smoke run.
 ## Renaming the package
 
 The name appears in three places: the directory `src/hcp_et_fmri/`, `name =` in `pyproject.toml`,

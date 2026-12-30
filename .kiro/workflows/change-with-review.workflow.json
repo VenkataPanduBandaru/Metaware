@@ -1,0 +1,37 @@
+{
+  "name": "change-with-review",
+  "description": "Implement a code change, run the tests, review it, and loop fix+review up to 2 times until the reviewer's verdict file says APPROVED. No commit.",
+  "inputs": {
+    "task": "string",
+    "workdir": "string"
+  },
+  "steps": [
+    {
+      "type": "repeat",
+      "id": "build-loop",
+      "steps": [
+        {
+          "type": "step",
+          "id": "code",
+          "agent": "wf-coder",
+          "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Do NOT git commit or push. Work in place in workdir = {{workdir}} (cwd = that folder; no worktree). Task: {{task}}\nFollow the existing code style, make the smallest change that meets the task, add or update tests only where the task needs them, then run `python -m pytest tests -q` (output to a file, then read it) and make it pass. If {{workdir}}/.agents/tasks/change-with-review/verdict.json exists, read it and the document at its reviewDoc path and fix every finding instead of starting over. Because nothing is committed, record in your final message what you changed, the exact test command and its result."
+        },
+        {
+          "type": "step",
+          "id": "review",
+          "agent": "wf-code-reviewer",
+          "prompt": "Repo conventions: Python only for scripts and tooling (no PowerShell scripts for the user). Set cwd explicitly on every command. The terminal output is unreliable (garbled, empty, early return): have Python write results to a file, then read that file back. Never print, log or write credentials (AWS keys); the HCP credentials live in a git-ignored .secrets/ file, profile hcp. Keep data/ and results/ out of git; no absolute personal paths in code or docs. Do NOT git commit or push. Review the uncommitted working-tree changes in {{workdir}} (use git -C <workdir> status/diff) against this task: {{task}}\nCoder's report (contains the recorded test results; do not re-run the full suites): {{code.output}}\nCheck correctness against the task, scope (no unrequested changes), tests, style consistency, credential/personal-path leaks, and that nothing was committed. Write the review to {{workdir}}/.agents/tasks/change-with-review/review.md, then the verdict file {{workdir}}/.agents/tasks/change-with-review/verdict.json as {\"verdict\": \"APPROVED\" | \"CHANGES_REQUESTED\", \"findings\": [...], \"reviewDoc\": \"<path of review.md>\"}. Write the verdict file from Python as UTF-8 WITHOUT BOM, e.g. json.dump(obj, open(path, 'w', encoding='utf-8'), indent=2) (never from PowerShell, which adds a BOM and stalls the loop). After writing, re-open it with encoding='utf-8' and json.load to confirm it parses and has no BOM. Convey the verdict only through that file. When done always call send_message with severity 'success', whatever the verdict."
+        }
+      ],
+      "maxIterations": 2,
+      "stopCondition": {
+        "fileCheck": {
+          "path": "{{workdir}}/.agents/tasks/change-with-review/verdict.json",
+          "jsonPath": "verdict",
+          "value": "APPROVED"
+        }
+      },
+      "onMaxIterations": "pause"
+    }
+  ]
+}
